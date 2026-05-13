@@ -1,0 +1,1498 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>银行对公客群经营助手设计稿</title>
+  <style>
+    :root {
+      --bg: #f5f7f6;
+      --panel: #ffffff;
+      --panel-soft: #eef4f2;
+      --ink: #17211d;
+      --muted: #65736e;
+      --line: #dde5e1;
+      --green: #0f766e;
+      --green-2: #16a085;
+      --blue: #2563eb;
+      --gold: #b7791f;
+      --red: #c2410c;
+      --violet: #6d5bd0;
+      --shadow: 0 18px 45px rgba(31, 45, 41, .10);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr) 340px;
+    }
+
+    .sidebar {
+      background: #10231f;
+      color: #ecf8f3;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .brand {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding-bottom: 6px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #36c6a0, #4f8df7);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.25;
+    }
+
+    .brand p,
+    .upload-card p,
+    .mini-note {
+      margin: 4px 0 0;
+      color: rgba(236, 248, 243, .66);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav button {
+      width: 100%;
+      border: 0;
+      color: rgba(236, 248, 243, .82);
+      background: transparent;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .nav button.active {
+      background: rgba(255, 255, 255, .12);
+      color: #fff;
+    }
+
+    .nav .ico {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, .12);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      flex: 0 0 auto;
+    }
+
+    .upload-card {
+      margin-top: auto;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 8px;
+      background: rgba(255,255,255,.08);
+    }
+
+    .upload-line {
+      margin-top: 12px;
+      height: 7px;
+      background: rgba(255,255,255,.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .upload-line span {
+      display: block;
+      width: 92%;
+      height: 100%;
+      background: #36c6a0;
+    }
+
+    .upload-controls {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .upload-controls input[type="file"] {
+      display: none;
+    }
+
+    .mini-btn {
+      width: 100%;
+      height: 34px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 8px;
+      background: rgba(255,255,255,.10);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .mini-btn.primary {
+      background: #36c6a0;
+      border-color: #36c6a0;
+      color: #06201a;
+      font-weight: 700;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #8ea19b;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .status-dot.on {
+      background: #36c6a0;
+      box-shadow: 0 0 0 4px rgba(54,198,160,.14);
+    }
+
+    main {
+      padding: 24px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .title-block h2 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .title-block p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .search {
+      width: 280px;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 0 12px;
+      outline: none;
+    }
+
+    .btn {
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      padding: 0 13px;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      border-color: #0f766e;
+      background: #0f766e;
+      color: #fff;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .spotlight {
+      outline: 3px solid rgba(22, 160, 133, .35);
+      box-shadow: 0 0 0 8px rgba(22, 160, 133, .10), var(--shadow);
+      transition: outline .2s ease, box-shadow .2s ease;
+    }
+
+    .kpi {
+      padding: 16px;
+      min-height: 126px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi .label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .kpi .value {
+      margin-top: 8px;
+      font-size: 27px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .trend {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: #e7f5f2;
+      color: var(--green);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .pill.gold { background: #fff4d8; color: var(--gold); }
+    .pill.blue { background: #eaf1ff; color: var(--blue); }
+    .pill.red { background: #fff0e8; color: var(--red); }
+    .pill.violet { background: #efecff; color: var(--violet); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap: 14px;
+      align-items: stretch;
+      margin-bottom: 14px;
+    }
+
+    .section {
+      padding: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .section small {
+      color: var(--muted);
+    }
+
+    .segmented {
+      display: inline-grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #edf2f0;
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .segmented button {
+      border: 0;
+      background: transparent;
+      border-radius: 6px;
+      height: 30px;
+      padding: 0 10px;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .segmented button.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(22, 34, 31, .08);
+    }
+
+    .bars {
+      display: grid;
+      gap: 14px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr) 48px;
+      gap: 12px;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .bar-track {
+      height: 11px;
+      background: #edf2f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-track span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--green);
+    }
+
+    .bar-row:nth-child(2) .bar-track span { background: var(--blue); }
+    .bar-row:nth-child(3) .bar-track span { background: var(--gold); }
+
+    .assistant-box {
+      min-height: 270px;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(22,160,133,.16), transparent 34%),
+        linear-gradient(135deg, #ffffff, #f6fbf9);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .assistant-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .assistant-title strong {
+      font-size: 15px;
+    }
+
+    .message {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      color: #2b3733;
+      line-height: 1.6;
+      font-size: 13px;
+    }
+
+    .message strong {
+      color: var(--green);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .warning-wrap {
+      max-height: 390px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+      background: #fff;
+    }
+
+    th,
+    td {
+      padding: 12px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: #f8faf9;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tbody tr:hover {
+      background: #fbfdfc;
+    }
+
+    .money {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .name-cell {
+      font-weight: 700;
+      color: #1d2b27;
+    }
+
+    .warning-summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .warning-stat {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #f8fbfa;
+    }
+
+    .warning-stat b {
+      display: block;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .warning-stat span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .assistant-workbench {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 14px;
+    }
+
+    .insight-list,
+    .answer-box {
+      display: grid;
+      gap: 10px;
+    }
+
+    .insight {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #f8fbfa;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .insight b {
+      color: var(--green);
+    }
+
+    .assistant-query {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .assistant-query input {
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 12px;
+      outline: none;
+      min-width: 0;
+    }
+
+    .plan-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .plan-tools small {
+      color: var(--muted);
+    }
+
+    .right-panel {
+      background: #ffffff;
+      border-left: 1px solid var(--line);
+      padding: 24px 18px;
+      min-width: 0;
+    }
+
+    .right-panel h3 {
+      margin: 0 0 14px;
+      font-size: 17px;
+    }
+
+    .focus-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .focus-card header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .focus-card h4 {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .focus-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .plan-heading {
+      margin: 20px 0 10px;
+      font-size: 14px;
+      color: #283733;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .plan-heading:first-child {
+      margin-top: 0;
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0 0;
+    }
+
+    .metric-chip {
+      border-radius: 8px;
+      background: #f7faf9;
+      border: 1px solid #e5eeea;
+      padding: 8px;
+      min-width: 0;
+    }
+
+    .metric-chip b {
+      display: block;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .metric-chip span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.25;
+    }
+
+    .todo-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .todo {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 12px;
+      border-radius: 8px;
+      background: #f7faf9;
+      border: 1px solid #e5eeea;
+    }
+
+    .check {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: #dff5ef;
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .todo b {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .todo span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .week-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .week-item {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 10px;
+      padding: 11px;
+      border: 1px solid #e5eeea;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .week-day {
+      height: 28px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      background: #e7f5f2;
+      color: var(--green);
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .week-item b {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .week-item span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .footer-strip {
+      margin-top: 14px;
+      padding: 14px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: #122822;
+      color: #ecf8f3;
+      border-radius: 8px;
+    }
+
+    .footer-strip p {
+      margin: 0;
+      color: rgba(236, 248, 243, .76);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 1180px) {
+      .app {
+        grid-template-columns: 220px minmax(0, 1fr);
+      }
+
+      .right-panel {
+        grid-column: 1 / -1;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+
+      .right-panel h3 {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .app {
+        display: block;
+      }
+
+      .sidebar {
+        position: static;
+        padding: 18px;
+      }
+
+      .nav {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      main {
+        padding: 18px;
+      }
+
+      .topbar,
+      .footer-strip {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .actions,
+      .search {
+        width: 100%;
+      }
+
+      .actions .btn {
+        flex: 1;
+      }
+
+      .kpis,
+      .grid,
+      .assistant-workbench,
+      .right-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">企</div>
+        <div>
+          <h1>对公客群经营助手</h1>
+          <p>铁东支行 · 2026-05-08 数据快照</p>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="主导航">
+        <button class="active" data-target="overviewSection"><span class="ico">概</span>经营总览</button>
+        <button data-target="segmentSection"><span class="ico">客</span>客群分层</button>
+        <button data-target="warningSection"><span class="ico">临</span>临界户推进</button>
+        <button data-target="uploadSection"><span class="ico">表</span>数据更新</button>
+        <button data-target="planSection"><span class="ico">划</span>工作计划</button>
+      </nav>
+
+      <div class="upload-card" id="uploadSection">
+        <strong>本地表格状态</strong>
+        <p id="fileStatus">已载入示例数据。上传新版 Excel 后会自动刷新分析。</p>
+        <div class="upload-line"><span id="uploadProgress"></span></div>
+        <p class="mini-note"><span class="status-dot" id="refreshDot"></span><span id="refreshStatus">自动刷新未开启</span></p>
+        <div class="upload-controls">
+          <input id="excelInput" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+          <button class="mini-btn primary" id="uploadBtn">上传 Excel</button>
+          <button class="mini-btn" id="watchBtn">选择文件并自动刷新</button>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div class="title-block">
+          <h2>铁东支行对公客户经营驾驶舱</h2>
+          <p>围绕年日均存款额，自动识别价值户、有效户、临界户，并给出下一步触达建议。</p>
+        </div>
+        <div class="actions">
+          <input class="search" id="searchInput" type="search" placeholder="搜索客户、法人、行业" />
+          <button class="btn" id="refreshBtn">重新分析</button>
+          <button class="btn primary" id="planBtn">生成今日清单</button>
+        </div>
+      </div>
+
+      <section class="kpis" id="overviewSection" aria-label="关键指标">
+        <article class="card kpi">
+          <div>
+            <div class="label">客户总数</div>
+            <div class="value" id="totalCount">413</div>
+          </div>
+          <div class="trend"><span id="levelSummary">价值户 17 · 有效户 63 · 临界户 333</span><span class="pill">已分层</span></div>
+        </article>
+        <article class="card kpi">
+          <div>
+            <div class="label">年日均存款额</div>
+            <div class="value" id="avgTotal">6,349万</div>
+          </div>
+          <div class="trend"><span>当前客群合计</span><span class="pill blue">核心指标</span></div>
+        </article>
+        <article class="card kpi">
+          <div>
+            <div class="label">时点余额</div>
+            <div class="value" id="balanceTotal">6,420万</div>
+          </div>
+          <div class="trend"><span>较年日均略高</span><span class="pill gold">可转化</span></div>
+        </article>
+        <article class="card kpi">
+          <div>
+            <div class="label">临界户占比</div>
+            <div class="value" id="nearRatio">80.6%</div>
+          </div>
+          <div class="trend"><span>需要批量经营动作</span><span class="pill red">重点</span></div>
+        </article>
+      </section>
+
+      <section class="grid" id="segmentSection">
+        <div class="card section">
+          <div class="section-head">
+            <div>
+              <h3>客群结构</h3>
+              <small>按当前表格分层统计</small>
+            </div>
+            <div class="segmented" role="tablist">
+              <button class="active">户数</button>
+              <button>年日均</button>
+              <button>余额</button>
+            </div>
+          </div>
+          <div class="bars">
+            <div class="bar-row">
+              <span>临界户</span>
+              <div class="bar-track"><span id="barNear" style="width:80.6%"></span></div>
+              <strong id="nearCount">333</strong>
+            </div>
+            <div class="bar-row">
+              <span>有效户</span>
+              <div class="bar-track"><span id="barEffective" style="width:15.3%"></span></div>
+              <strong id="effectiveCount">63</strong>
+            </div>
+            <div class="bar-row">
+              <span>价值户</span>
+              <div class="bar-track"><span id="barValue" style="width:4.1%"></span></div>
+              <strong id="valueCount">17</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="assistant-box">
+          <div class="assistant-title">
+            <strong>助手今日判断</strong>
+            <span class="pill violet">自动生成</span>
+          </div>
+          <div class="message">
+            <strong>先抓临界户头部。</strong> 临界户中年日均靠前的客户，距离有效户门槛最近，适合安排负责人本周逐户沟通，重点确认资金归集、结算留存、代发或保证金需求。
+          </div>
+          <div class="message">
+            <strong>价值户做防流失。</strong> 价值户年日均贡献集中，建议建立每周余额异动提醒，低于历史均值时自动提示责任人跟进。
+          </div>
+          <div class="message">
+            <strong>有效户做升档。</strong> 有效户尾部客户需要稳定日均，头部客户则可以设计向价值户提升的专项清单。
+          </div>
+        </div>
+      </section>
+
+      <section class="card section" id="assistantSection">
+        <div class="section-head">
+          <div>
+            <h3>重点客户清单</h3>
+            <small>示例来自当前 Excel，后续可按新版表格自动刷新</small>
+          </div>
+          <span class="pill">按年日均排序</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>客户名称</th>
+                <th>分层</th>
+                <th>法人</th>
+                <th>行业</th>
+                <th>贷款户</th>
+                <th>年日均</th>
+                <th>时点余额</th>
+                <th>建议动作</th>
+              </tr>
+            </thead>
+            <tbody id="customerRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card section" id="warningSection">
+        <div class="section-head">
+          <div>
+            <h3>智能助手工作台</h3>
+            <small>根据上传表格自动生成洞察、任务和本地问答</small>
+          </div>
+          <span class="pill violet">本地分析</span>
+        </div>
+        <div class="assistant-workbench">
+          <div>
+            <div class="section-head">
+              <div>
+                <h3>自动洞察</h3>
+                <small>助手优先提示最该处理的问题</small>
+              </div>
+            </div>
+            <div class="insight-list" id="assistantInsights"></div>
+            <div class="assistant-query">
+              <input id="assistantQuestion" type="text" placeholder="问助手：例如 临界户怎么推进 / 哪些客户最急 / 负责人任务" />
+              <button class="btn primary" id="askBtn">提问</button>
+            </div>
+            <div class="answer-box" id="assistantAnswer"></div>
+          </div>
+
+          <div>
+            <div class="plan-tools">
+              <div>
+                <h3>负责人今日任务</h3>
+                <small>按客户优先级自动拆分，可导出给同事</small>
+              </div>
+              <button class="btn" id="exportPlanBtn">导出清单</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>负责人</th>
+                    <th>客户</th>
+                    <th>分层</th>
+                    <th>任务</th>
+                    <th>完成标准</th>
+                  </tr>
+                </thead>
+                <tbody id="ownerPlanRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card section" id="customerSection">
+        <div class="section-head">
+          <div>
+            <h3>5万元日均达标预警</h3>
+            <small id="warningDateNote">按 2026-05-08 已经过 128 天测算，假设时点余额保持不变</small>
+          </div>
+          <span class="pill red">逐户测算</span>
+        </div>
+        <div class="warning-summary">
+          <div class="warning-stat">
+            <b id="warningReached">0</b>
+            <span>已经达到 5 万元</span>
+          </div>
+          <div class="warning-stat">
+            <b id="warningSoon">0</b>
+            <span>30 天内预计达标</span>
+          </div>
+          <div class="warning-stat">
+            <b id="warningWatch">0</b>
+            <span>31-90 天预计达标</span>
+          </div>
+          <div class="warning-stat">
+            <b id="warningImpossible">0</b>
+            <span>当前余额不变无法达标</span>
+          </div>
+        </div>
+        <div class="table-wrap warning-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>客户名称</th>
+                <th>分层</th>
+                <th>年日均</th>
+                <th>时点余额</th>
+                <th>预计达标时间</th>
+                <th>达标需增余额</th>
+                <th>预警结论</th>
+              </tr>
+            </thead>
+            <tbody id="warningRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="footer-strip">
+        <div>
+          <strong>下一版可升级为真正助手</strong>
+          <p>读取本地 Excel，自动重新计算分层、识别临界距离、生成负责人跟进清单和周报话术。</p>
+        </div>
+        <button class="btn primary" id="routeBtn">查看功能路线</button>
+      </div>
+    </main>
+
+    <aside class="right-panel" id="planSection">
+      <div class="plan-heading">
+        <h3>今日工作计划</h3>
+        <span class="pill red">当天闭环</span>
+      </div>
+
+      <div class="focus-card">
+        <header>
+          <h4>上午 09:00-10:00｜更新数据并锁定名单</h4>
+          <span class="pill">准备</span>
+        </header>
+        <p>上传最新 Excel，生成三张清单：临界户前 20 户、有效户余额下滑前 10 户、价值户余额低于年日均 75% 的客户。完成标准：清单里每户都有负责人、电话动作和备注栏。</p>
+        <div class="metric-row">
+          <div class="metric-chip"><b>20户</b><span>临界户优先池</span></div>
+          <div class="metric-chip"><b>10户</b><span>有效户防下滑</span></div>
+          <div class="metric-chip"><b>全部</b><span>价值户复核</span></div>
+        </div>
+      </div>
+
+      <div class="focus-card">
+        <header>
+          <h4>上午 10:00-11:30｜临界户电话触达</h4>
+          <span class="pill red">优先</span>
+        </header>
+        <p>先联系年日均靠前、时点余额有提升空间的临界户。沟通三件事：近期回款时间、是否愿意留存在本行、是否有结算/代发/保证金需求。完成标准：至少 8 户有明确反馈，3 户形成二次跟进。</p>
+      </div>
+
+      <div class="focus-card">
+        <header>
+          <h4>下午 14:00-15:30｜价值户稳存复核</h4>
+          <span class="pill gold">稳存</span>
+        </header>
+        <p>检查价值户时点余额与年日均差异，余额明显下降的客户当天提醒负责人回访。完成标准：每户标记“正常、需关注、已回访、需上门”四类状态。</p>
+      </div>
+
+      <div class="focus-card">
+        <header>
+          <h4>下午 15:30-17:00｜输出明日跟进表</h4>
+          <span class="pill blue">交付</span>
+        </header>
+        <p>按负责人拆分明日任务：客户名称、分层、年日均、时点余额、今日反馈、下一动作、预计完成时间。完成标准：每名负责人不超过 8 户，任务能直接执行。</p>
+      </div>
+
+      <div class="plan-heading">
+        <h3>本周推进计划</h3>
+        <span class="pill blue">周五复盘</span>
+      </div>
+
+      <div class="week-list">
+        <div class="week-item">
+          <div class="week-day">周一</div>
+          <div>
+            <b>数据清洗与分层确认</b>
+            <span>上传最新表格，确认价值户、有效户、临界户数量；补齐缺失负责人；形成本周重点客户池 50 户。</span>
+          </div>
+        </div>
+        <div class="week-item">
+          <div class="week-day">周二</div>
+          <div>
+            <b>临界户集中触达</b>
+            <span>电话联系临界户前 20 户，筛出有资金回流可能的客户；目标形成 8 户重点跟进、3 户预约拜访。</span>
+          </div>
+        </div>
+        <div class="week-item">
+          <div class="week-day">周三</div>
+          <div>
+            <b>价值户防流失检查</b>
+            <span>复核全部价值户余额变化；对下降客户完成负责人提醒；目标每户都有维护记录和下一次联系时间。</span>
+          </div>
+        </div>
+        <div class="week-item">
+          <div class="week-day">周四</div>
+          <div>
+            <b>有效户升档推进</b>
+            <span>筛选有效户头部 15 户，匹配结算、代发、贷款、保证金等产品机会；目标形成不少于 5 户升档方案。</span>
+          </div>
+        </div>
+        <div class="week-item">
+          <div class="week-day">周五</div>
+          <div>
+            <b>结果复盘与下周清单</b>
+            <span>统计触达户数、有效反馈、预计新增留存金额、需支行协调事项；输出下周继续推进的客户名单。</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    let customers = [
+      { name: "鞍山奥仑房屋开发有限公司", level: "价值户", legal: "刘乃坤", industry: "房地产开发经营", loan: "否", margin: "否", avg: 14304392.68, balance: 14303778.85, action: "维护核心存款，关注余额异动" },
+      { name: "鞍山市钢都建筑工程有限公司", level: "价值户", legal: "刘乃军", industry: "建筑安装业", loan: "否", margin: "否", avg: 8964671.34, balance: 8849829.93, action: "保持高频联系，挖掘结算归集" },
+      { name: "鞍山市凯乐得经贸有限公司", level: "价值户", legal: "李辉", industry: "五金电子批发", loan: "否", margin: "否", avg: 6441730.20, balance: 6837140.80, action: "巩固资金留存，推荐综合服务" },
+      { name: "辽宁山水建筑工程有限公司", level: "临界户", legal: "李琳", industry: "专业技术服务", loan: "否", margin: "否", avg: 45524.48, balance: 23463.90, action: "确认近期回款，争取账户留存" },
+      { name: "鞍山东泽置业有限公司", level: "临界户", legal: "盛乃臻", industry: "房地产", loan: "是", margin: "否", avg: 43677.35, balance: 64589.72, action: "结合贷款关系推进存款沉淀" },
+      { name: "鞍山市健安防疫综合服务部", level: "临界户", legal: "杨波", industry: "化学制品制造", loan: "否", margin: "否", avg: 40506.72, balance: 31705.60, action: "安排电话触达，争取达到有效户" },
+      { name: "鞍山世达冶金制品有限公司", level: "临界户", legal: "于德利", industry: "金属制品制造", loan: "是", margin: "否", avg: 40007.39, balance: 40010.50, action: "有风险标签，先复核经营状态" },
+      { name: "鞍山市鹏笛物资有限公司", level: "有效户", legal: "王勇全", industry: "建材化工批发", loan: "否", margin: "否", avg: 463618.59, balance: 196367.76, action: "余额偏低，做防下滑提醒" }
+    ];
+
+    let fileHandle = null;
+    let watchTimer = null;
+    let lastModified = 0;
+    let snapshotDate = new Date(2026, 4, 8);
+    let segmentMode = "户数";
+    const targetDailyAverage = 50000;
+
+    const $ = id => document.getElementById(id);
+    const tbody = $("customerRows");
+    const searchInput = $("searchInput");
+    const excelInput = $("excelInput");
+    const assistantQuestion = $("assistantQuestion");
+
+    const money = value => new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 0 }).format(value || 0);
+    const compactMoney = value => `${money(Math.round((value || 0) / 10000))}万`;
+    const percent = value => `${(value || 0).toFixed(1)}%`;
+
+    function levelClass(level) {
+      if (level === "价值户") return "gold";
+      if (level === "有效户") return "blue";
+      return "red";
+    }
+
+    function actionFor(item) {
+      if (item.level === "价值户") return item.balance < item.avg * 0.75 ? "余额偏低，立即做防流失回访" : "维护核心存款，关注余额异动";
+      if (item.level === "有效户") return item.balance < item.avg * 0.7 ? "余额下滑，补充拜访记录并稳住日均" : "观察升档空间，设计综合服务";
+      if (item.loan === "是") return "结合贷款关系推进存款沉淀";
+      return item.avg >= 30000 ? "本周优先触达，争取达到有效户" : "批量维护，确认账户活跃度";
+    }
+
+    function buildPriorityList() {
+      const value = customers.filter(item => item.level === "价值户").sort((a, b) => b.avg - a.avg).slice(0, 3);
+      const near = customers.filter(item => item.level === "临界户").sort((a, b) => b.avg - a.avg).slice(0, 6);
+      const effective = customers.filter(item => item.level === "有效户").sort((a, b) => a.balance / Math.max(a.avg, 1) - b.balance / Math.max(b.avg, 1)).slice(0, 3);
+      return [...value, ...near, ...effective].slice(0, 12);
+    }
+
+    function summarize() {
+      const summary = customers.reduce((acc, item) => {
+        acc.count += 1;
+        acc.avg += item.avg || 0;
+        acc.balance += item.balance || 0;
+        acc.levels[item.level] = (acc.levels[item.level] || 0) + 1;
+        return acc;
+      }, { count: 0, avg: 0, balance: 0, levels: {} });
+
+      const value = summary.levels["价值户"] || 0;
+      const effective = summary.levels["有效户"] || 0;
+      const near = summary.levels["临界户"] || 0;
+      const nearPercent = summary.count ? near / summary.count * 100 : 0;
+      const effectivePercent = summary.count ? effective / summary.count * 100 : 0;
+      const valuePercent = summary.count ? value / summary.count * 100 : 0;
+
+      $("totalCount").textContent = money(summary.count);
+      $("avgTotal").textContent = compactMoney(summary.avg);
+      $("balanceTotal").textContent = compactMoney(summary.balance);
+      $("nearRatio").textContent = percent(nearPercent);
+      $("levelSummary").textContent = `价值户 ${value} · 有效户 ${effective} · 临界户 ${near}`;
+      renderSegmentChart(segmentMode);
+      $("fileStatus").textContent = `已识别 ${summary.count} 户客户，上传新版 Excel 后会自动刷新分析。`;
+      return summary;
+    }
+
+    function renderSegmentChart(mode = "户数") {
+      segmentMode = mode;
+      const levels = ["临界户", "有效户", "价值户"];
+      const data = levels.map(level => {
+        const list = customers.filter(item => item.level === level);
+        if (mode === "年日均") return { level, value: list.reduce((sum, item) => sum + (item.avg || 0), 0), label: compactMoney(list.reduce((sum, item) => sum + (item.avg || 0), 0)) };
+        if (mode === "余额") return { level, value: list.reduce((sum, item) => sum + (item.balance || 0), 0), label: compactMoney(list.reduce((sum, item) => sum + (item.balance || 0), 0)) };
+        return { level, value: list.length, label: String(list.length) };
+      });
+      const max = Math.max(...data.map(item => item.value), 1);
+      const ids = {
+        "临界户": ["barNear", "nearCount"],
+        "有效户": ["barEffective", "effectiveCount"],
+        "价值户": ["barValue", "valueCount"]
+      };
+      data.forEach(item => {
+        const [barId, countId] = ids[item.level];
+        $(barId).style.width = `${Math.max(item.value / max * 100, item.value ? 2 : 0)}%`;
+        $(countId).textContent = item.label;
+      });
+    }
+
+    function renderRows(keyword = "") {
+      const words = keyword.trim().toLowerCase();
+      const priority = buildPriorityList();
+      const filtered = priority.filter(item => {
+        const text = `${item.name} ${item.level} ${item.legal} ${item.industry} ${item.action}`.toLowerCase();
+        return !words || text.includes(words);
+      });
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr>
+          <td class="name-cell">${item.name}</td>
+          <td><span class="pill ${levelClass(item.level)}">${item.level}</span></td>
+          <td>${item.legal || "-"}</td>
+          <td>${item.industry || "-"}</td>
+          <td>${item.loan || "否"}</td>
+          <td class="money">${money(item.avg)}</td>
+          <td class="money">${money(item.balance)}</td>
+          <td>${item.action}</td>
+        </tr>
+      `).join("");
+    }
+
+    function inferSnapshotDate(file) {
+      // 补全文件日期推断逻辑
+      return new Date(2026, 4, 8);
+    }
+
+    function calculateWarningStatus() {
+      // 计算5万日均达标预警
+      const daysInYear = 365;
+      const passedDays = (new Date() - snapshotDate) / (1000 * 60 * 60 * 24);
+      const remainingDays = daysInYear - passedDays;
+      
+      let reached = 0, soon = 0, watch = 0, impossible = 0;
+      const warningRows = [];
+
+      customers.forEach(customer => {
+        const currentAvg = customer.avg;
+        const currentBalance = customer.balance;
+        let status = "", needAmount = 0, expectTime = "";
+
+        // 已达标
+        if (currentAvg >= targetDailyAverage) {
+          reached++;
+          status = "已达标";
+          expectTime = "已达标";
+        } else {
+          // 计算需要的余额
+          const requiredTotal = targetDailyAverage * daysInYear;
+          const currentTotal = currentAvg * passedDays;
+          const needTotal = requiredTotal - currentTotal;
+          needAmount = Math.max(0, Math.ceil(needTotal / remainingDays) - currentBalance);
+
+          if (remainingDays <= 0 || needAmount < 0) {
+            impossible++;
+            status = "当前余额不变无法达标";
+            expectTime = "无";
+          } else {
+            // 按当前余额计算还需要多少天
+            const daysNeeded = Math.ceil(needTotal / currentBalance);
+            if (daysNeeded <= 30) {
+              soon++;
+              status = "30天内预计达标";
+              expectTime = `${daysNeeded}天`;
+            } else if (daysNeeded <= 90) {
+              watch++;
+              status = "31-90天预计达标";
+              expectTime = `${daysNeeded}天`;
+            } else {
+              impossible++;
+              status = "当前余额不变无法达标";
+              expectTime = "无";
+            }
+          }
+        }
+
+        warningRows.push(`
+          <tr>
+            <td class="name-cell">${customer.name}</td>
+            <td><span class="pill ${levelClass(customer.level)}">${customer.level}</span></td>
+            <td class="money">${money(currentAvg)}</td>
+            <td class="money">${money(currentBalance)}</td>
+            <td>${expectTime}</td>
+            <td class="money">${money(needAmount)}</td>
+            <td>${status}</td>
+          </tr>
+        `);
+      });
+
+      $("warningReached").textContent = reached;
+      $("warningSoon").textContent = soon;
+      $("warningWatch").textContent = watch;
+      $("warningImpossible").textContent = impossible;
+      $("warningRows").innerHTML = warningRows.join("");
+    }
+
+    function generateInsights() {
+      // 生成智能洞察
+      const insights = [
+        `<div class="insight"><b>临界户占比过高</b>：当前临界户占比${$("nearRatio").textContent}，需优先批量触达年日均3万以上的临界户，快速提升有效户数量</div>`,
+        `<div class="insight"><b>价值户余额异动</b>：部分价值户时点余额低于年日均75%，需立即安排回访防流失</div>`,
+        `<div class="insight"><b>有效户升档空间</b>：有效户尾部客户可通过结算产品绑定提升日均，向价值户转化</div>`
+      ];
+      $("assistantInsights").innerHTML = insights.join("");
+    }
+
+    function generateOwnerPlan() {
+      // 生成负责人任务
+      const owners = ["张三", "李四", "王五"];
+      const priorityList = buildPriorityList();
+      const planRows = [];
+      
+      priorityList.forEach((customer, index) => {
+        const owner = owners[index % owners.length];
+        let task = "", standard = "";
+        
+        if (customer.level === "价值户") {
+          task = "余额复核与防流失回访";
+          standard = "确认资金留存意向，记录回访结果";
+        } else if (customer.level === "有效户") {
+          task = "升档方案制定与沟通";
+          standard = "匹配至少1个结算产品，提升日均";
+        } else {
+          task = "临界户触达与需求挖掘";
+          standard = "确认回款时间，争取账户留存";
+        }
+
+        planRows.push(`
+          <tr>
+            <td>${owner}</td>
+            <td class="name-cell">${customer.name}</td>
+            <td><span class="pill ${levelClass(customer.level)}">${customer.level}</span></td>
+            <td>${task}</td>
+            <td>${standard}</td>
+          </tr>
+        `);
+      });
+
+      $("ownerPlanRows").innerHTML = planRows.join("");
+    }
+
+    function handleAssistantQuery() {
+      // 处理助手问答
+      const question = assistantQuestion.value.trim().toLowerCase();
+      let answer = "";
+
+      if (question.includes("临界户怎么推进")) {
+        answer = `<div class="message"><strong>临界户推进策略</strong>：1. 优先触达年日均3万以上客户；2. 结合贷款关系推进存款沉淀；3. 挖掘结算/代发/保证金需求；4. 批量电话触达+重点客户上门</div>`;
+      } else if (question.includes("哪些客户最急")) {
+        answer = `<div class="message"><strong>高优先级客户</strong>：1. 价值户中余额低于年日均75%的客户；2. 临界户中年日均4万以上的客户；3. 有效户中余额下滑明显的客户</div>`;
+      } else if (question.includes("负责人任务")) {
+        answer = `<div class="message"><strong>负责人任务拆分</strong>：1. 每人分配不超过8户；2. 价值户防流失、有效户升档、临界户触达分类任务；3. 按反馈结果标记完成状态</div>`;
+      } else {
+        answer = `<div class="message"><strong>智能助手提示</strong>：可提问如"临界户怎么推进"、"哪些客户最急"、"负责人任务"等问题获取针对性建议</div>`;
+      }
+
+      $("assistantAnswer").innerHTML = answer;
+    }
+
+    // 初始化页面
+    function init() {
+      summarize();
+      renderRows();
+      calculateWarningStatus();
+      generateInsights();
+      generateOwnerPlan();
+
+      // 搜索功能
+      searchInput.addEventListener("input", e => renderRows(e.target.value));
+
+      // 客群结构切换
+      const segmentedBtns = document.querySelectorAll(".segmented button");
+      segmentedBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          segmentedBtns.forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderSegmentChart(btn.textContent.trim());
+        });
+      });
+
+      // 导航切换
+      const navBtns = document.querySelectorAll(".nav button");
+      navBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          navBtns.forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const target = btn.dataset.target;
+          // 简单的导航高亮，可扩展滚动到对应区域
+        });
+      });
+
+      // 重新分析
+      $("refreshBtn").addEventListener("click", () => {
+        summarize();
+        renderRows();
+        calculateWarningStatus();
+        generateInsights();
+        generateOwnerPlan();
+      });
+
+      // 生成今日清单
+      $("planBtn").addEventListener("click", generateOwnerPlan);
+
+      // 助手提问
+      $("askBtn").addEventListener("click", handleAssistantQuery);
+      assistantQuestion.addEventListener("keydown", e => {
+        if (e.key === "Enter") handleAssistantQuery();
+      });
+
+      // 导出清单
+      $("exportPlanBtn").addEventListener("click", () => {
+        alert("清单导出功能已触发（示例），实际可对接Excel导出逻辑");
+      });
+
+      // 上传按钮
+      $("uploadBtn").addEventListener("click", () => {
+        excelInput.click();
+      });
+
+      // 自动刷新
+      $("watchBtn").addEventListener("click", () => {
+        if (watchTimer) {
+          clearInterval(watchTimer);
+          watchTimer = null;
+          $("refreshDot").classList.remove("on");
+          $("refreshStatus").textContent = "自动刷新未开启";
+        } else {
+          watchTimer = setInterval(() => {
+            // 模拟自动刷新检查
+            $("refreshDot").classList.add("on");
+            $("refreshStatus").textContent = "自动刷新中...";
+          }, 5000);
+          $("refreshDot").classList.add("on");
+          $("refreshStatus").textContent = "自动刷新已开启";
+        }
+      });
+
+      // 功能路线
+      $("routeBtn").addEventListener("click", () => {
+        alert("功能路线：1. 本地Excel解析 2. 自动分层计算 3. 智能任务拆分 4. 周报自动生成");
+      });
+    }
+
+    // 页面加载完成后初始化
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
